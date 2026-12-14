@@ -105,23 +105,20 @@
     }
     if (!valid) return form.querySelector('.invalid input')?.focus();
 
-    const data = Object.fromEntries(new FormData(form));
+    // Posted as a normal form to "/": on Netlify, Netlify Forms stores it;
+    // when running locally, server.js saves it to data/contacts.json.
     submitBtn.disabled = true;
     submitBtn.textContent = 'Sending…';
     try {
-      const res = await fetch('/api/contact', {
+      const res = await fetch('/', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(new FormData(form)).toString(),
       });
-      const out = await res.json();
-      if (!res.ok) {
-        Object.entries(out.errors || {}).forEach(([k, v]) => setError(k, v));
-        throw new Error(out.error || 'Please correct the highlighted fields.');
-      }
+      if (!res.ok) throw new Error('Sorry, your enquiry could not be sent. Please call or email us instead.');
       form.reset();
       statusEl.className = 'form__status ok';
-      statusEl.textContent = '✅ ' + out.message;
+      statusEl.textContent = '✅ Thank you! Our team will contact you shortly.';
     } catch (err) {
       statusEl.className = 'form__status err';
       statusEl.textContent = err.message === 'Failed to fetch' ? 'Could not reach the server. Please try again.' : err.message;

@@ -41,8 +41,13 @@
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
     async function load() {
-      const res = await fetch('/api/contacts');
-      if (!res.ok) { document.getElementById('summary').textContent = 'Access denied.'; return; }
+      const res = await fetch('/api/contacts').catch(() => null);
+      if (!res || !res.ok || !(res.headers.get('content-type') || '').includes('json')) {
+        document.getElementById('summary').innerHTML = res && res.status === 403
+          ? 'Access denied.'
+          : 'This viewer only works when the site runs on your own computer. On the live (Netlify) site, see enquiries in your Netlify dashboard → <b>Forms</b> → <b>contact</b>.';
+        return;
+      }
       contacts = (await res.json()).contacts;
       document.getElementById('summary').textContent = `${contacts.length} enquir${contacts.length === 1 ? 'y' : 'ies'} received`;
       document.getElementById('rows').innerHTML = contacts.length

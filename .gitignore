@@ -1,0 +1,11 @@
+# Customer enquiries saved by the local server (personal data: never commit)
+data/
+
+# Local/editor settings
+.claude/
+node_modules/
+.env
+*.log
+
+# Unrelated documents that don't belong in the website repo
+*_email_draft.txt

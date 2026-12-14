@@ -1,5 +1,6 @@
-// Zenvanta Sustainable Energy Solutions Pvt Ltd — web server
+// Zenvanta Sustainable Energy Solutions Pvt Ltd — local web server
 // Zero dependencies: run with `node server.js`, then open http://localhost:3000
+// On Netlify this file is not used: Netlify serves /public and Netlify Forms collects enquiries.
 
 const http = require('http');
 const fs = require('fs');
@@ -64,27 +65,25 @@ function isLocal(req) {
   return ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
 }
 
+// Contact form submission. The form posts URL-encoded data to "/", the same way
+// Netlify Forms receives it in production, so one front-end works in both places.
+function handleContact(req, res) {
+  let body = '';
+  req.on('data', (chunk) => {
+    body += chunk;
+    if (body.length > 20_000) req.destroy();
+  });
+  req.on('end', () => {
+    const data = Object.fromEntries(new URLSearchParams(body));
+    if (data['bot-field']) return sendJson(res, 200, { ok: true }); // honeypot: silently drop spam
+    const { errors, clean } = validate(data);
+    if (Object.keys(errors).length) return sendJson(res, 422, { ok: false, errors });
+    saveContact({ id: Date.now(), ...clean, submittedAt: new Date().toISOString() });
+    sendJson(res, 200, { ok: true, message: 'Thank you! Our team will contact you shortly.' });
+  });
+}
+
 function handleApi(req, res) {
-  if (req.method === 'POST' && req.url === '/api/contact') {
-    let body = '';
-    req.on('data', (chunk) => {
-      body += chunk;
-      if (body.length > 20_000) req.destroy();
-    });
-    req.on('end', () => {
-      let data;
-      try {
-        data = JSON.parse(body);
-      } catch {
-        return sendJson(res, 400, { ok: false, error: 'Invalid request.' });
-      }
-      const { errors, clean } = validate(data);
-      if (Object.keys(errors).length) return sendJson(res, 422, { ok: false, errors });
-      saveContact({ id: Date.now(), ...clean, submittedAt: new Date().toISOString() });
-      sendJson(res, 201, { ok: true, message: 'Thank you! Our team will contact you shortly.' });
-    });
-    return true;
-  }
 
   if (req.method === 'GET' && req.url === '/api/contacts') {
     // Admin view of submissions: allowed from this machine, or with the ADMIN_KEY header.
@@ -116,6 +115,7 @@ function serveStatic(req, res) {
 
 http
   .createServer((req, res) => {
+    if (req.method === 'POST' && req.url === '/') return handleContact(req, res);
     if (req.url.startsWith('/api/')) {
       if (!handleApi(req, res)) sendJson(res, 404, { ok: false, error: 'Not found' });
       return;

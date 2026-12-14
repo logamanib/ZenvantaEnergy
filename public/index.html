@@ -224,8 +224,10 @@
           </div>
         </div>
 
-        <form class="card form reveal" id="contactForm" novalidate>
+        <form class="card form reveal" id="contactForm" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
           <h3>Send us an enquiry</h3>
+          <input type="hidden" name="form-name" value="contact" />
+          <p hidden><label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
           <div class="field">
             <label for="name">Full Name <em>*</em></label>
             <input id="name" name="name" type="text" placeholder="Your full name" autocomplete="name" required />
