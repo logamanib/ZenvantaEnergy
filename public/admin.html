@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Enquiries | Zenvanta Admin</title>
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .wrap { padding: 3rem 0; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    th, td { text-align: left; padding: .9rem 1rem; border-bottom: 1px solid var(--border); font-size: .93rem; vertical-align: top; }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 700; text-transform: uppercase; font-size: .75rem; letter-spacing: .08em; }
+    tr:last-child td { border-bottom: 0; }
+    td.msg { max-width: 320px; color: var(--muted); white-space: pre-wrap; }
+    .tag { display: inline-block; padding: .2rem .6rem; border-radius: 999px; background: rgba(52,211,153,.12); color: #a7f3d0; font-size: .8rem; }
+    .scroll { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <main class="container wrap">
+    <div class="top">
+      <a href="/" class="brand"><img src="/img/logo.svg" alt="" width="36" height="36" /><span class="brand__text">Zenvanta<small>Contact Enquiries</small></span></a>
+      <div style="display:flex;gap:.6rem">
+        <button class="btn btn--ghost btn--sm" id="csv">Download CSV</button>
+        <button class="btn btn--sm" id="refresh">Refresh</button>
+      </div>
+    </div>
+    <p class="muted" id="summary">Loading…</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>#</th><th>Date</th><th>Name</th><th>Email ID</th><th>Phone</th><th>Service</th><th>Message</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+  <script>
+    let contacts = [];
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    async function load() {
+      const res = await fetch('/api/contacts');
+      if (!res.ok) { document.getElementById('summary').textContent = 'Access denied.'; return; }
+      contacts = (await res.json()).contacts;
+      document.getElementById('summary').textContent = `${contacts.length} enquir${contacts.length === 1 ? 'y' : 'ies'} received`;
+      document.getElementById('rows').innerHTML = contacts.length
+        ? contacts.map((c, i) => `<tr>
+            <td>${contacts.length - i}</td>
+            <td>${esc(new Date(c.submittedAt).toLocaleString())}</td>
+            <td>${esc(c.name)}</td>
+            <td><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></td>
+            <td><a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></td>
+            <td>${c.service ? `<span class="tag">${esc(c.service)}</span>` : '—'}</td>
+            <td class="msg">${esc(c.message) || '—'}</td></tr>`).join('')
+        : '<tr><td colspan="7" class="muted" style="text-align:center;padding:2rem">No enquiries yet.</td></tr>';
+    }
+
+    document.getElementById('refresh').onclick = load;
+    document.getElementById('csv').onclick = () => {
+      const cols = ['submittedAt', 'name', 'email', 'phone', 'service', 'message'];
+      const csv = [cols.join(',')].concat(contacts.map((c) => cols.map((k) => `"${String(c[k] ?? '').replace(/"/g, '""')}"`).join(','))).join('\n');
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: 'zenvanta-enquiries.csv' });
+      a.click();
+    };
+    load();
+  </script>
+</body>
+</html>

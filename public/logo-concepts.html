@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Logo Concepts | Zenvanta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .wrap { padding: 3rem 0 4rem; }
+    .concepts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .concept { padding: 0; overflow: hidden; }
+    .concept:hover { transform: none; }
+    .stage { display: grid; place-items: center; padding: 2.5rem 1rem; }
+    .stage img { width: 140px; height: 140px; }
+    .stage.light { background: #f4f7f6; padding: 1.4rem 1rem; }
+    .lockup { display: flex; align-items: center; gap: .8rem; }
+    .lockup img { width: 48px; height: 48px; }
+    .word { font-weight: 800; font-size: 1.55rem; letter-spacing: .06em; line-height: 1; }
+    .word small { display: block; font-weight: 600; font-size: .55rem; letter-spacing: .2em; margin-top: .35rem; }
+    .light .word { color: #062a22; }
+    .light .word small { color: #3f6b5f; }
+    .dark-lock .word small { color: var(--muted); }
+    .sizes { display: flex; align-items: end; justify-content: center; gap: 1.2rem; padding: 1.2rem; border-top: 1px solid var(--border); }
+    .meta { padding: 1.4rem 1.6rem 1.8rem; border-top: 1px solid var(--border); }
+    .meta h3 { margin-bottom: .4rem; }
+    .meta p { color: var(--muted); font-size: .93rem; margin: 0; }
+    @media (max-width: 900px) { .concepts { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="container wrap">
+    <div class="section__head">
+      <span class="eyebrow">Brand</span>
+      <h2>Zenvanta logo concepts</h2>
+      <p class="muted">Three directions, each shown large, as a full logo on light and dark backgrounds, and at small sizes (favicon / app icon).</p>
+    </div>
+    <div class="concepts" id="concepts"></div>
+  </main>
+  <script>
+    const concepts = [
+      { file: 'a-sunbolt.svg', name: 'A · Sun-Bolt Z', desc: 'Selected logo. The Z is drawn as a lightning bolt (energy) beneath a radiant sun (solar power).' },
+      { file: 'b-leaf.svg', name: 'B · Energy Leaf', desc: 'A green leaf whose vein is a Z-shaped bolt — sustainability and power in one mark. Feels eco-friendly and approachable.' },
+      { file: 'c-sunrise.svg', name: 'C · Solar Sunrise', desc: 'The sun rising over a solar panel inside a circular badge. Tells the solar story directly; suited to signage and uniforms.' },
+    ];
+    const lockup = (src) => `<div class="lockup"><img src="/img/logos/${src}" alt=""><div class="word">ZENVANTA<small>SUSTAINABLE ENERGY SOLUTIONS</small></div></div>`;
+    document.getElementById('concepts').innerHTML = concepts.map((c) => `
+      <article class="card concept">
+        <div class="stage"><img src="/img/logos/${c.file}" alt="${c.name}"></div>
+        <div class="stage dark-lock">${lockup(c.file)}</div>
+        <div class="stage light">${lockup(c.file)}</div>
+        <div class="sizes">${[64, 40, 24, 16].map((s) => `<img src="/img/logos/${c.file}" width="${s}" height="${s}" alt="">`).join('')}</div>
+        <div class="meta"><h3>${c.name}</h3><p>${c.desc}</p></div>
+      </article>`).join('');
+  </script>
+</body>
+</html>

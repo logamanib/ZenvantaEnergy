@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Concept B: "Energy Leaf" — a leaf with a Z-shaped bolt as its vein, sun above -->
+  <defs>
+    <linearGradient id="b-leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="12" r="6" fill="#facc15"/>
+  <path d="M30 8 C48 14 56 32 46 48 C40 57 28 59 20 53 C8 43 12 20 30 8 Z" fill="url(#b-leaf)"/>
+  <path d="M20 53 L10 61" stroke="#047857" stroke-width="4" stroke-linecap="round"/>
+  <path d="M22 24 H38 L28 34 H36 L24 45 H40" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

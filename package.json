@@ -1,0 +1,11 @@
+{
+  "name": "zenvanta-energy",
+  "version": "1.0.0",
+  "description": "Website for Zenvanta Sustainable Energy Solutions Pvt Ltd",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
